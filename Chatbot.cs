@@ -25,6 +25,7 @@ namespace Hospital_Management_System
         {
             InitializeComponent();
             Start();
+            this.txtusermassage.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtusermassage_KeyDown);
         }
 
         public void Start()
@@ -528,7 +529,7 @@ namespace Hospital_Management_System
                 {
                     con.Open();
 
-                    // Get room cost and quantity
+                    
                     var cmdRoom = new SqlCommand("SELECT CostPerDay, RoomQuantity FROM Room WHERE RoomID=@RoomID", con);
                     cmdRoom.Parameters.AddWithValue("@RoomID", sessionData["RoomID"]);
                     using (var reader = cmdRoom.ExecuteReader())
@@ -610,10 +611,9 @@ namespace Hospital_Management_System
 
         private void ShowPatientHistory()
         {
-        
             if (!sessionData.ContainsKey("PatientID"))
             {
-                AppendBotMessage("⚠️ Please admit or login patient first!");
+                AppendBotMessage("Please admit or login patient first!");
                 Start();
                 return;
             }
@@ -627,17 +627,103 @@ namespace Hospital_Management_System
                 {
                     conn.Open();
 
-                    // ---------------- PAYMENT HISTORY ----------------
+                    //---------------- APPOINTMENT HISTORY ----------------
+                    SqlCommand cmdAppointments = new SqlCommand(@"
+                SELECT a.AppointmentID, d.Name AS DoctorName, a.AppointmentDate, a.Cost 
+                FROM Appointment a
+                JOIN Doctor d ON a.DoctorID = d.DoctorID
+                WHERE a.PatientID=@PID ORDER BY a.AppointmentDate DESC", conn);
+                    cmdAppointments.Parameters.AddWithValue("@PID", patientId);
+
+                    using (SqlDataReader reader = cmdAppointments.ExecuteReader())
+                    {
+                        sb.AppendLine("--- Appointment History ---");
+                        if (!reader.HasRows)
+                        {
+                            sb.AppendLine("No appointment history found.");
+                        }
+                        else
+                        {
+                            while (reader.Read())
+                            {
+                                sb.AppendLine($"Appointment ID: {reader["AppointmentID"]}");
+                                sb.AppendLine($"Doctor: {reader["DoctorName"]}");
+                                sb.AppendLine($"Date: {((DateTime)reader["AppointmentDate"]):dd-MM-yyyy}");
+                                sb.AppendLine($"Cost: {reader["Cost"]} TK");
+                                sb.AppendLine();
+                            }
+                        }
+                        sb.AppendLine();
+                    }
+
+                    //---------------- ROOM BOOKING HISTORY ----------------
+                    SqlCommand cmdBookings = new SqlCommand(@"
+                SELECT b.BookingID, r.RoomType, b.StartDate, b.EndDate, b.TotalCost, b.Status 
+                FROM Booking b
+                JOIN Room r ON b.RoomID = r.RoomID
+                WHERE b.PatientID=@PID ORDER BY b.StartDate DESC", conn);
+                    cmdBookings.Parameters.AddWithValue("@PID", patientId);
+
+                    using (SqlDataReader reader = cmdBookings.ExecuteReader())
+                    {
+                        sb.AppendLine("--- Room Booking History ---");
+                        if (!reader.HasRows)
+                        {
+                            sb.AppendLine("No room booking history found.");
+                        }
+                        else
+                        {
+                            while (reader.Read())
+                            {
+                                sb.AppendLine($"Booking ID: {reader["BookingID"]}");
+                                sb.AppendLine($"Room Type: {reader["RoomType"]}");
+                                sb.AppendLine($"Period: {((DateTime)reader["StartDate"]):dd-MM-yyyy} to {((DateTime)reader["EndDate"]):dd-MM-yyyy}");
+                                sb.AppendLine($"Total Cost: {reader["TotalCost"]} TK");
+                                sb.AppendLine($"Status: {reader["Status"]}");
+                                sb.AppendLine();
+                            }
+                        }
+                        sb.AppendLine();
+                    }
+
+                    //---------------- TEST ORDER HISTORY ----------------
+                    SqlCommand cmdTests = new SqlCommand(@"
+                SELECT OrderID, TestNames, TotalCost, Status 
+                FROM TestOrder 
+                WHERE PatientID=@PID ORDER BY OrderID DESC", conn);
+                    cmdTests.Parameters.AddWithValue("@PID", patientId);
+
+                    using (SqlDataReader reader = cmdTests.ExecuteReader())
+                    {
+                        sb.AppendLine("--- Test Order History ---");
+                        if (!reader.HasRows)
+                        {
+                            sb.AppendLine("No test order history found.");
+                        }
+                        else
+                        {
+                            while (reader.Read())
+                            {
+                                sb.AppendLine($"Order ID: {reader["OrderID"]}");
+                                sb.AppendLine($"Tests: {reader["TestNames"]}");
+                                sb.AppendLine($"Total Cost: {reader["TotalCost"]} TK");
+                                sb.AppendLine($"Status: {reader["Status"]}");
+                                sb.AppendLine();
+                            }
+                        }
+                        sb.AppendLine();
+                    }
+
+                    //---------------- PAYMENT HISTORY (Bills) ----------------
                     SqlCommand cmdPayments = new SqlCommand(@"
                 SELECT BillID, TotalAmount, PaidAmount, DueAmount, PaymentDate, Status 
                 FROM Payments 
-                WHERE PatientID = @PID
-                ORDER BY PaymentDate DESC", conn);
+                WHERE PatientID=@PID ORDER BY PaymentDate DESC", conn);
                     cmdPayments.Parameters.AddWithValue("@PID", patientId);
 
                     using (SqlDataReader reader = cmdPayments.ExecuteReader())
                     {
-                        sb.AppendLine("📜 Payment History:");
+                        sb.AppendLine("--- Payment (Bill) History ---");
                         if (!reader.HasRows)
                         {
                             sb.AppendLine("No payment history found.");
@@ -646,64 +732,52 @@ namespace Hospital_Management_System
                         {
                             while (reader.Read())
                             {
-                                int billId = reader.GetInt32(0);
-                                decimal total = reader.GetDecimal(1);
-                                decimal paid = reader.GetDecimal(2);
-                                decimal due = reader.GetDecimal(3);
-                                DateTime date = reader.GetDateTime(4);
-                                string status = reader.GetString(5);
-
+                                decimal due = (decimal)reader["DueAmount"];
                                 string finalStatus = (due == 0) ? "Paid" : "Due";
 
-                                sb.AppendLine($"🧾 Bill #{billId}");
-                                sb.AppendLine($"   💰 Total: {total} TK");
-                                sb.AppendLine($"   ✅ Paid: {paid} TK");
-                                sb.AppendLine($"   ⏳ Due: {(finalStatus == "Due" ? due : 0)} TK");
-                                sb.AppendLine($"   📅 Date: {date:dd-MM-yyyy}");
-                                sb.AppendLine($"   📌 Status: {finalStatus}");
+                                sb.AppendLine($"Bill ID: {reader["BillID"]}");
+                                sb.AppendLine($"Total: {reader["TotalAmount"]} TK");
+                                sb.AppendLine($"Paid: {reader["PaidAmount"]} TK");
+                                sb.AppendLine($"Due: {due} TK");
+                                sb.AppendLine($"Date: {((DateTime)reader["PaymentDate"]):dd-MM-yyyy}");
+                                sb.AppendLine($"Status: {finalStatus}");
                                 sb.AppendLine();
                             }
                         }
+                        sb.AppendLine();
                     }
 
-                    sb.AppendLine();
-
-                    // ---------------- COST SUMMARY ----------------
+                    //---------------- COST SUMMARY ----------------
                     SqlCommand cmdSummary = new SqlCommand(@"
                 WITH PatientTotals AS (
                     SELECT
-                        TotalCost = ISNULL((SELECT SUM(Cost) FROM Appointment WHERE PatientID = @PID), 0) +
-                                    ISNULL((SELECT SUM(TotalCost) FROM Booking WHERE PatientID = @PID), 0) +
-                                    ISNULL((SELECT SUM(TotalCost) FROM TestOrder WHERE PatientID = @PID), 0),
-                        PaidAmount = ISNULL((SELECT SUM(PaidAmount) FROM Payments WHERE PatientID = @PID), 0)
+                        TotalCost = ISNULL((SELECT SUM(Cost) FROM Appointment WHERE PatientID=@PID), 0) +
+                                    ISNULL((SELECT SUM(TotalCost) FROM Booking WHERE PatientID=@PID), 0) +
+                                    ISNULL((SELECT SUM(TotalCost) FROM TestOrder WHERE PatientID=@PID), 0),
+                        PaidAmount = ISNULL((SELECT SUM(PaidAmount) FROM Payments WHERE PatientID=@PID), 0)
                 )
-                SELECT 
+                SELECT
                     PaidAmount AS TotalPaid,
                     CASE WHEN TotalCost - PaidAmount < 0 THEN 0 ELSE TotalCost - PaidAmount END AS TotalDue,
                     TotalCost AS GrandTotal
-                FROM PatientTotals;", conn);
-
+                FROM PatientTotals", conn);
                     cmdSummary.Parameters.AddWithValue("@PID", patientId);
 
                     using (SqlDataReader reader = cmdSummary.ExecuteReader())
                     {
                         if (reader.Read())
                         {
-                            decimal totalPaid = reader.GetDecimal(0);
-                            decimal totalDue = reader.GetDecimal(1);
-                            decimal grandTotal = reader.GetDecimal(2);
-
-                            sb.AppendLine("💳 Cost Summary:");
-                            sb.AppendLine($"   ✅ Total Paid: {totalPaid} TK");
-                            sb.AppendLine($"   💸 Total Due: {totalDue} TK");
-                            sb.AppendLine($"   🧮 Grand Total: {grandTotal} TK");
+                            sb.AppendLine("--- Overall Cost Summary ---");
+                            sb.AppendLine($"Grand Total: {reader["GrandTotal"]:F2} TK");
+                            sb.AppendLine($"Total Paid: {reader["TotalPaid"]:F2} TK");
+                            sb.AppendLine($"Total Due: {reader["TotalDue"]:F2} TK");
                         }
                     }
                 }
             }
             catch (Exception ex)
             {
-                sb.AppendLine("❌ Error fetching history: " + ex.Message);
+                sb.AppendLine("Error fetching history: " + ex.Message);
             }
 
             AppendBotMessage(sb.ToString());
@@ -839,7 +913,7 @@ namespace Hospital_Management_System
 
             sessionData["Email"] = email;
 
-            // Generate 4-digit verification code
+           
             Random rnd = new Random();
             int verificationCode = rnd.Next(1000, 9999);
             sessionData["VerificationCode"] = verificationCode;
@@ -910,7 +984,7 @@ namespace Hospital_Management_System
             SavePayment("Card");
         }
 
-        // ---------------- Save Payment ----------------
+       
         private void SavePayment(string method, bool autoSendEmail = false)
         {
             try
@@ -1166,6 +1240,19 @@ namespace Hospital_Management_System
             txtChatBot.Clear();
             Start();
         }
+        private void txtusermassage_KeyDown(object sender, KeyEventArgs e)
+        {
+            // Check if the Enter key was pressed
+            if (e.KeyCode == Keys.Enter)
+            {
+                // Prevent the default "ding" sound on Enter press
+                e.SuppressKeyPress = true;
+
+                // Programmatically click the send button
+                btnSend.PerformClick();
+            }
+        }
+
     }
 
 }

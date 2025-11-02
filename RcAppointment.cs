@@ -53,8 +53,8 @@ namespace Hospital_Management_System
                     DataTable dt = new DataTable();
                     dt.Load(dr);
 
-                    cmbDoctor.DisplayMember = "Name";     
-                    cmbDoctor.ValueMember = "DoctorID";   
+                    cmbDoctor.DisplayMember = "Name";
+                    cmbDoctor.ValueMember = "DoctorID";
                     cmbDoctor.DataSource = dt;
                 }
             }
@@ -76,8 +76,8 @@ namespace Hospital_Management_System
                     DataTable dt = new DataTable();
                     dt.Load(dr);
 
-                    cmbPatient.DisplayMember = "PatientName";    
-                    cmbPatient.ValueMember = "PatientId"; 
+                    cmbPatient.DisplayMember = "PatientName";
+                    cmbPatient.ValueMember = "PatientId";
                     cmbPatient.DataSource = dt;
                 }
             }
@@ -90,7 +90,7 @@ namespace Hospital_Management_System
         {
             if (cmbDoctor.SelectedValue != null)
             {
-                string doctorId = cmbDoctor.SelectedValue.ToString();  
+                string doctorId = cmbDoctor.SelectedValue.ToString();
 
                 try
                 {
@@ -121,7 +121,7 @@ namespace Hospital_Management_System
         {
             if (cmbPatient.SelectedValue != null)
             {
-                string patientId = cmbPatient.SelectedValue.ToString(); 
+                string patientId = cmbPatient.SelectedValue.ToString();
 
                 try
                 {
@@ -155,14 +155,14 @@ namespace Hospital_Management_System
                 return;
             }
 
-           
+
             if (cmbPatient.SelectedValue == null || string.IsNullOrWhiteSpace(txtappPId.Text))
             {
                 MessageBox.Show("Please select a Patient.");
                 return;
             }
 
-           
+
             if (string.IsNullOrWhiteSpace(txtMJ.Text))
             {
                 MessageBox.Show("Please enter Major Disease information.");
@@ -175,7 +175,7 @@ namespace Hospital_Management_System
                 return;
             }
 
-           
+
             string doctorId = cmbDoctor.SelectedValue.ToString();
             DateTime selectedDate = dtpapp.Value.Date;
 
@@ -185,7 +185,7 @@ namespace Hospital_Management_System
                 {
                     con.Open();
 
-                    
+
                     SqlCommand cmd = new SqlCommand(
                         @"SELECT COUNT(*) 
                   FROM Appointment 
@@ -195,14 +195,14 @@ namespace Hospital_Management_System
 
                     int existingAppointments = (int)cmd.ExecuteScalar();
 
-                    
+
                     SqlCommand cmd2 = new SqlCommand(
                         "SELECT AppointmentCapability FROM Doctor WHERE DoctorID=@docid", con);
                     cmd2.Parameters.AddWithValue("@docid", doctorId);
 
                     int capability = Convert.ToInt32(cmd2.ExecuteScalar());
 
-                   
+
                     if (existingAppointments < capability)
                     {
                         txtColour.BackColor = Color.LightGreen;
@@ -251,6 +251,7 @@ namespace Hospital_Management_System
                 {
                     con.Open();
 
+                    // Insert the new appointment
                     SqlCommand insertCmd = new SqlCommand(
                         @"INSERT INTO Appointment (DoctorID, PatientID, AppointmentDate, Cost)
                   VALUES (@docid, @pid, @appDate, @cost)", con);
@@ -258,15 +259,33 @@ namespace Hospital_Management_System
                     insertCmd.Parameters.AddWithValue("@docid", doctorId);
                     insertCmd.Parameters.AddWithValue("@pid", patientId);
                     insertCmd.Parameters.AddWithValue("@appDate", selectedDate);
-                    
                     insertCmd.Parameters.AddWithValue("@cost", cost);
-
                     insertCmd.ExecuteNonQuery();
+
+                    // NEW: Get the serial number for the appointment just created
+                    SqlCommand slNoCmd = new SqlCommand(
+                        @"SELECT COUNT(*)
+                          FROM Appointment
+                          WHERE DoctorID = @docid AND CAST(AppointmentDate AS DATE) = @appDate", con);
+
+                    slNoCmd.Parameters.AddWithValue("@docid", doctorId);
+                    slNoCmd.Parameters.AddWithValue("@appDate", selectedDate);
+
+                    // The serial number is the total count of appointments for that doctor on that day
+                    int serialNumber = (int)slNoCmd.ExecuteScalar();
+
 
                     txtColour.BackColor = Color.LightGreen;
                     txtColour.Text = "Booked";
 
-                    MessageBox.Show("✅ Appointment saved successfully with cost!");
+                    // NEW: Show a detailed confirmation message including the Serial Number
+                    string confirmationMessage = $"✅ Appointment saved successfully!\n\n" +
+                                                 $"Date: {selectedDate:dd-MM-yyyy}\n" +
+                                                 $"Your Serial No: {serialNumber}";
+                    MessageBox.Show(confirmationMessage, "Appointment Confirmed");
+
+                    // NEW: Refresh the DataGridView to show the new appointment
+                    btnShow_Click(null, null);
                 }
             }
             catch (Exception ex)
@@ -283,11 +302,14 @@ namespace Hospital_Management_System
                 using (SqlConnection con = new SqlConnection(connectionString))
                 {
                     con.Open();
+
+                    // MODIFIED QUERY: Added "Sl No" and formatted the date
                     string query = @"SELECT 
+                                ROW_NUMBER() OVER(PARTITION BY A.DoctorID, CAST(A.AppointmentDate AS DATE) ORDER BY A.AppointmentID) AS [Sl No],
                                 A.AppointmentID,
                                 D.DoctorID,
                                 P.PatientID,
-                                A.AppointmentDate,
+                                FORMAT(A.AppointmentDate, 'dd-MM-yyyy') AS AppointmentDate,
                                 A.Cost
                              FROM Appointment A
                              INNER JOIN Doctor D ON A.DoctorID = D.DoctorID
@@ -304,6 +326,7 @@ namespace Hospital_Management_System
             {
                 MessageBox.Show("Error loading appointments: " + ex.Message);
             }
+
         }
     }
 }

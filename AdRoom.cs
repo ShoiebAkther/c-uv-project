@@ -156,7 +156,7 @@ namespace Hospital_Management_System
                 try
                 {
                     con.Open();
-                    SqlDataAdapter da = new SqlDataAdapter("SELECT RoomID, RoomType,CostPerDayS, RoomQuantity FROM Room WHERE RoomID=@id", con);
+                    SqlDataAdapter da = new SqlDataAdapter("SELECT RoomID, RoomType,CostPerDay, RoomQuantity FROM Room WHERE RoomID=@id", con);
                     da.SelectCommand.Parameters.AddWithValue("@id", textadRoomId.Text);
 
                     DataTable dt = new DataTable();
@@ -191,6 +191,11 @@ namespace Hospital_Management_System
                 txtAdrmCost.Text = row.Cells["CostPerDay"].Value.ToString();
                 cmbadroomstatus.Text = row.Cells["RoomQuantity"].Value.ToString();
             }
+        }
+
+        private void textadRoomId_TextChanged(object sender, EventArgs e)
+        {
+
         }
     }
 }

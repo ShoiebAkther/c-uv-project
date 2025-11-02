@@ -120,6 +120,7 @@
             // 
             // panel3
             // 
+            this.panel3.BackColor = System.Drawing.Color.AntiqueWhite;
             this.panel3.Controls.Add(this.btnHistory);
             this.panel3.Controls.Add(this.btnBilling);
             this.panel3.Controls.Add(this.btnTest);
@@ -136,68 +137,74 @@
             // 
             // btnHistory
             // 
+            this.btnHistory.BackColor = System.Drawing.Color.LightSkyBlue;
             this.btnHistory.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnHistory.Location = new System.Drawing.Point(590, 178);
             this.btnHistory.Name = "btnHistory";
             this.btnHistory.Size = new System.Drawing.Size(248, 46);
             this.btnHistory.TabIndex = 5;
             this.btnHistory.Text = "History";
-            this.btnHistory.UseVisualStyleBackColor = true;
+            this.btnHistory.UseVisualStyleBackColor = false;
             this.btnHistory.Click += new System.EventHandler(this.btnHistory_Click_1);
             // 
             // btnBilling
             // 
+            this.btnBilling.BackColor = System.Drawing.Color.Azure;
             this.btnBilling.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnBilling.Location = new System.Drawing.Point(304, 178);
             this.btnBilling.Name = "btnBilling";
             this.btnBilling.Size = new System.Drawing.Size(275, 46);
             this.btnBilling.TabIndex = 5;
             this.btnBilling.Text = "Billing";
-            this.btnBilling.UseVisualStyleBackColor = true;
+            this.btnBilling.UseVisualStyleBackColor = false;
             this.btnBilling.Click += new System.EventHandler(this.btnBilling_Click_1);
             // 
             // btnTest
             // 
+            this.btnTest.BackColor = System.Drawing.SystemColors.GradientInactiveCaption;
             this.btnTest.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnTest.Location = new System.Drawing.Point(21, 178);
             this.btnTest.Name = "btnTest";
             this.btnTest.Size = new System.Drawing.Size(258, 46);
             this.btnTest.TabIndex = 5;
             this.btnTest.Text = "Test Order";
-            this.btnTest.UseVisualStyleBackColor = true;
+            this.btnTest.UseVisualStyleBackColor = false;
             this.btnTest.Click += new System.EventHandler(this.btnTest_Click_1);
             // 
             // btnRoom
             // 
+            this.btnRoom.BackColor = System.Drawing.Color.MediumAquamarine;
             this.btnRoom.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnRoom.Location = new System.Drawing.Point(590, 103);
             this.btnRoom.Name = "btnRoom";
             this.btnRoom.Size = new System.Drawing.Size(248, 46);
             this.btnRoom.TabIndex = 5;
             this.btnRoom.Text = "Room Booking";
-            this.btnRoom.UseVisualStyleBackColor = true;
+            this.btnRoom.UseVisualStyleBackColor = false;
             this.btnRoom.Click += new System.EventHandler(this.btnRoom_Click_1);
             // 
             // btnAppointment
             // 
+            this.btnAppointment.BackColor = System.Drawing.Color.YellowGreen;
             this.btnAppointment.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAppointment.Location = new System.Drawing.Point(304, 103);
             this.btnAppointment.Name = "btnAppointment";
             this.btnAppointment.Size = new System.Drawing.Size(275, 46);
             this.btnAppointment.TabIndex = 5;
             this.btnAppointment.Text = "Appoinment";
-            this.btnAppointment.UseVisualStyleBackColor = true;
+            this.btnAppointment.UseVisualStyleBackColor = false;
             this.btnAppointment.Click += new System.EventHandler(this.btnAppointment_Click_1);
             // 
             // btnAdmission
             // 
+            this.btnAdmission.BackColor = System.Drawing.Color.Khaki;
             this.btnAdmission.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAdmission.Location = new System.Drawing.Point(30, 103);
             this.btnAdmission.Name = "btnAdmission";
             this.btnAdmission.Size = new System.Drawing.Size(249, 46);
             this.btnAdmission.TabIndex = 4;
             this.btnAdmission.Text = "Patient Admission";
-            this.btnAdmission.UseVisualStyleBackColor = true;
+            this.btnAdmission.UseVisualStyleBackColor = false;
             this.btnAdmission.Click += new System.EventHandler(this.btnAdmission_Click_1);
             // 
             // btnClose
@@ -205,9 +212,9 @@
             this.btnClose.BackColor = System.Drawing.Color.PaleGreen;
             this.btnClose.Font = new System.Drawing.Font("Calibri", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnClose.ForeColor = System.Drawing.Color.OrangeRed;
-            this.btnClose.Location = new System.Drawing.Point(716, 622);
+            this.btnClose.Location = new System.Drawing.Point(737, 620);
             this.btnClose.Name = "btnClose";
-            this.btnClose.Size = new System.Drawing.Size(165, 59);
+            this.btnClose.Size = new System.Drawing.Size(134, 49);
             this.btnClose.TabIndex = 8;
             this.btnClose.Text = "Close";
             this.btnClose.UseVisualStyleBackColor = false;
@@ -217,9 +224,9 @@
             // 
             this.btnRefresh.BackColor = System.Drawing.Color.Bisque;
             this.btnRefresh.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnRefresh.Location = new System.Drawing.Point(107, 622);
+            this.btnRefresh.Location = new System.Drawing.Point(77, 622);
             this.btnRefresh.Name = "btnRefresh";
-            this.btnRefresh.Size = new System.Drawing.Size(165, 41);
+            this.btnRefresh.Size = new System.Drawing.Size(165, 49);
             this.btnRefresh.TabIndex = 9;
             this.btnRefresh.Text = "Refresh";
             this.btnRefresh.UseVisualStyleBackColor = false;

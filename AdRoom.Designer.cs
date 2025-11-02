@@ -222,6 +222,7 @@
             this.textadRoomId.Name = "textadRoomId";
             this.textadRoomId.Size = new System.Drawing.Size(93, 26);
             this.textadRoomId.TabIndex = 6;
+            this.textadRoomId.TextChanged += new System.EventHandler(this.textadRoomId_TextChanged);
             // 
             // label5
             // 

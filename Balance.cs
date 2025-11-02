@@ -295,7 +295,7 @@ namespace Hospital_Management_System
                     if (row.IsNewRow) { currentRow++; continue; }
 
                     // Check if there's enough space on the page for another row
-                    if (y + cellFont.Height > e.MarginBounds.Bottom - 100) // keep space for footer
+                    if (y + cellFont.Height > e.MarginBounds.Bottom - 100) 
                     {
                         e.HasMorePages = true; // Tell the printer there's another page
                         return; // Stop drawing on this page
